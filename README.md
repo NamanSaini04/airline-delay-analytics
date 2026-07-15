@@ -1,0 +1,105 @@
+# ✈️ Airline Delay & Operational Performance Analytics
+
+End-to-end data analytics project analyzing **5.8M+ US domestic flights (2015)** to identify
+the major drivers of flight delays and cancellations, and to recommend operational
+improvements that airlines can act on.
+
+> **Status:** ✅ Complete — 6 notebooks (incl. delay-risk model), 19 exported figures, executive summary in [`reports/executive_summary.md`](reports/executive_summary.md)
+
+---
+
+## 🎯 Business Problem
+
+Flight delays cost the US aviation industry an estimated **$30B+ per year** in crew overtime,
+fuel burn, passenger compensation, and lost loyalty. Airlines need to know:
+
+- Which airlines and airports underperform on punctuality — and *why*?
+- How much delay is within the airline's control (crew, maintenance, turnaround) vs.
+  external (weather, air traffic control)?
+- When (month, day, hour) is the network most fragile?
+- Where should operational investment go to maximize on-time performance (OTP)?
+
+## 📊 Dataset
+
+**US DOT / BTS "Reporting Carrier On-Time Performance" (2015)** — downloaded directly
+from the [Bureau of Transportation Statistics](https://transtats.bts.gov/) monthly
+prezip files (the official source behind the popular Kaggle flight-delays datasets).
+
+| File | Rows | Description |
+|---|---|---|
+| `ontime_2015_{1..12}.zip` | ~5.8M total | One row per scheduled flight: schedule, actual times, delays, cancellations, delay-cause breakdown (110 columns; we ingest 24) |
+| `airports_lookup.csv` | ~320 | IATA airport code → city, state (derived from the flight files during ingestion) |
+
+Carrier names for the 14 DOT reporting airlines of 2015 are pinned in `src/config.py`.
+Delay causes follow the official DOT taxonomy: **Carrier, Weather, NAS (air system),
+Security, Late Aircraft**.
+
+## 🛠️ Tech Stack
+
+Python · Pandas · NumPy · Matplotlib · Seaborn · Plotly · Jupyter
+
+## 📁 Project Structure
+
+```
+airline-delay-analytics/
+├── data/
+│   ├── raw/            # original Kaggle files (not committed)
+│   └── processed/      # cleaned analysis-ready data
+├── notebooks/
+│   ├── 01_data_cleaning.ipynb
+│   ├── 02_eda_delay_patterns.ipynb
+│   ├── 03_delay_causes_and_airlines.ipynb
+│   ├── 04_airports_and_routes.ipynb
+│   ├── 05_kpis_and_recommendations.ipynb
+│   └── 06_delay_prediction.ipynb
+├── src/                # reusable, tested helper modules
+│   ├── config.py       # paths, constants, plot style
+│   ├── data_prep.py    # loading + cleaning pipeline
+│   └── viz.py          # chart helpers with consistent styling
+├── reports/figures/    # exported charts
+├── models/             # trained delay-risk model (joblib)
+├── dashboard/          # (optional) Streamlit app
+├── requirements.txt
+└── README.md
+```
+
+## 🔑 Key KPIs
+
+- **On-Time Performance (OTP %)** — flights arriving < 15 min late (DOT standard)
+- **Average / median arrival delay** (minutes)
+- **Cancellation rate (%)** and diversion rate
+- **Controllable delay share** — % of delay minutes from Carrier + Late Aircraft causes
+- **Delay cost proxy** — total delay minutes × industry cost-per-minute estimate
+
+## 💡 Key Findings
+
+- **81.4% on-time performance** across 5.82M flights; delay is a *tail* problem — 63.5% of flights arrive early, but the P99 flight is +167 minutes late
+- **72% of the 62.7M attributed delay minutes are airline-controllable** (Carrier 32.2% + Late Aircraft 39.8%); pure weather is only 4.9% — yet weather drives **54% of cancellations**
+- **The delay cascade:** delay rates nearly triple from 9% at 6 AM to 26% by evening as lateness compounds through aircraft rotations — the single biggest controllable pattern
+- **June is worst for delays (23.5%), February for cancellations (4.78%)**; the month × hour "fragility map" shows a 4%→37% risk spread between the safest and riskiest cells
+- **Airline delay rates span 11.3% (Hawaiian) to 29.7% (Spirit)**, but decomposing controllable vs. external delay changes the verdicts — Southwest has the lowest weather/ATC exposure in the industry and above-average self-inflicted delay
+- **Geography = exposure:** LGA/ORD/MIA run 22–23% delayed vs. SLC/PDX at ~13%; Atlanta (biggest airport, 15.8%) proves scale is innocent — congestion-to-capacity is the killer
+- Direct operating cost of delay ≈ **$4.6B/year** (at $74/block-minute, a conservative floor); breaking 25% of the late-aircraft cascade alone is worth ≈ **$462M/year** industry-wide
+
+## 🚀 How to Run
+
+```bash
+pip install -r requirements.txt
+
+# Download the 12 monthly BTS files (~260 MB) into data/raw/
+for m in $(seq 1 12); do
+  curl -L -o data/raw/ontime_2015_$m.zip \
+    "https://transtats.bts.gov/PREZIP/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2015_$m.zip"
+done
+
+python -m src.data_prep   # one-time ingestion -> data/processed/flights_2015.parquet
+jupyter notebook notebooks/
+```
+
+## 🔮 Future Improvements
+
+- Join NOAA/forecast weather data — notebook 06 *quantifies* this need: booking-time
+  features cap out at AUC ≈ 0.61, and weather is where the next chunk of signal lives
+- Multi-year analysis (2015–2019) to separate seasonal vs. structural patterns
+- Regression on delay minutes (compensation-cost use cases) vs. the DOT 15-min cut
+- Power BI / Streamlit executive dashboard
