@@ -4,7 +4,8 @@ End-to-end data analytics project analyzing **5.8M+ US domestic flights (2015)**
 the major drivers of flight delays and cancellations, and to recommend operational
 improvements that airlines can act on.
 
-> **Status:** ✅ Complete — 6 notebooks (incl. delay-risk model), 19 exported figures, executive summary in [`reports/executive_summary.md`](reports/executive_summary.md)
+> **Status:** ✅ Complete — 6 notebooks (incl. delay-risk model), Streamlit dashboard, 19 figures.
+> 📊 **[Full analysis report](reports/full_report.md)** · 📝 [Executive summary](reports/executive_summary.md)
 
 ---
 
