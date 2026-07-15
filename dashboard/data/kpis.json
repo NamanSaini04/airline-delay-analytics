@@ -1,0 +1,11 @@
+{
+  "flights": 5819079,
+  "otp": 0.8138891300117186,
+  "delayed": 1063439,
+  "delay_rate": 0.18611086998828144,
+  "cancel_rate": 0.015446430612129514,
+  "attributed_minutes": 62651867.0,
+  "controllable_share": 0.7204076935169386,
+  "delay_cost_usd": 4636238158.0,
+  "controllable_cost_usd": 3339981638.0
+}

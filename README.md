@@ -81,6 +81,20 @@ airline-delay-analytics/
 - **Geography = exposure:** LGA/ORD/MIA run 22–23% delayed vs. SLC/PDX at ~13%; Atlanta (biggest airport, 15.8%) proves scale is innocent — congestion-to-capacity is the killer
 - Direct operating cost of delay ≈ **$4.6B/year** (at $74/block-minute, a conservative floor); breaking 25% of the late-aircraft cascade alone is worth ≈ **$462M/year** industry-wide
 
+## 📈 Interactive Dashboard
+
+A Streamlit executive dashboard with an airline filter, KPI scorecard, and four
+views (When / Why / Airlines / Where — including the interactive US delay map).
+It reads only the precomputed aggregates in `dashboard/data/` (~51 KB, committed),
+so it runs instantly **without downloading the raw data**:
+
+```bash
+pip install -r requirements.txt
+streamlit run dashboard/app.py
+```
+
+To rebuild the aggregates from raw data: `python -m src.dashboard_prep`
+
 ## 🚀 How to Run
 
 ```bash

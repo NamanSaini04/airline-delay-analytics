@@ -5,3 +5,5 @@ seaborn>=0.13
 plotly>=5.18
 jupyter
 pyarrow
+scikit-learn>=1.4
+streamlit>=1.30
