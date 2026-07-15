@@ -1,9 +1,6 @@
 # ✈️ Airline Delay & Operational Performance Analytics
 ### Full Analysis Report — US Domestic Aviation, Calendar Year 2015
 
-**Author:** Naman Saini · **Repository:** [airline-delay-analytics](https://github.com/NamanSaini04/airline-delay-analytics) · **Date:** July 2026
-**Data:** US DOT / Bureau of Transportation Statistics, *Reporting Carrier On-Time Performance*, all 12 months of 2015 — **5,819,079 flights**, 14 reporting carriers
-
 ---
 
 ## 1. Executive Summary
