@@ -5,7 +5,7 @@ the major drivers of flight delays and cancellations, and to recommend operation
 improvements that airlines can act on.
 
 > **Status:** ✅ Complete — 6 notebooks (incl. delay-risk model), Streamlit dashboard, 19 figures.
-> 📊 **[Full analysis report](reports/full_report.md)** · 📝 [Executive summary](reports/executive_summary.md)
+> 📊 **[Full analysis report](reports/full_report.md)** ([PDF](reports/full_report.pdf)) · 📝 [Executive summary](reports/executive_summary.md)
 
 ---
 
