@@ -5,7 +5,7 @@ the major drivers of flight delays and cancellations, and to recommend operation
 improvements that airlines can act on.
 
 > **Status:** ✅ Complete — 6 notebooks (incl. delay-risk model), Streamlit dashboard, 19 figures.
-> 📊 **[Full analysis report](reports/full_report.md)** ([PDF](reports/full_report.pdf)) · 📝 [Executive summary](reports/executive_summary.md)
+> 🚀 **[Live dashboard](https://airline-delay-dashboard-2015.streamlit.app/)** · 📊 **[Full analysis report](reports/full_report.md)** ([PDF](reports/full_report.pdf)) · 📝 [Executive summary](reports/executive_summary.md)
 
 ---
 
@@ -83,6 +83,8 @@ airline-delay-analytics/
 - Direct operating cost of delay ≈ **$4.6B/year** (at $74/block-minute, a conservative floor); breaking 25% of the late-aircraft cascade alone is worth ≈ **$462M/year** industry-wide
 
 ## 📈 Interactive Dashboard
+
+**Live demo: https://airline-delay-dashboard-2015.streamlit.app/** (Streamlit Community Cloud)
 
 A Streamlit executive dashboard with an airline filter, KPI scorecard, and four
 views (When / Why / Airlines / Where — including the interactive US delay map).
