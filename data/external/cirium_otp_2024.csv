@@ -1,0 +1,10 @@
+airline,iata,region,peer_group,otp_arrival,completion_factor,total_flights,source_table
+Emirates,EK,Middle East & Africa,Gulf carriers,74.42,99.51,172171,MEA Airlines Report (p.40) - rank 9 of top 10
+Qatar Airways,QR,Middle East & Africa,Gulf carriers,82.83,99.72,200230,MEA Airlines Report (p.40) - rank 7
+Etihad Airways,EY,Middle East & Africa,Gulf carriers,76.91,99.76,86071,MEA Airlines Report (p.40) - rank 8
+flydubai,FZ,Middle East & Africa,Gulf carriers,70.44,98.98,120156,MEA Airlines Report (p.40) - rank 10
+Delta Air Lines,DL,North America,US carriers,83.46,98.95,1712529,North America leaders - rank 1
+United Airlines,UA,North America,US carriers,80.93,98.35,,North America leaders - rank 2
+Alaska Airlines,AS,North America,US carriers,79.25,98.56,,North America leaders - rank 3
+American Airlines,AA,North America,US carriers,77.78,98.68,,North America leaders - rank 4
+Southwest Airlines,WN,North America,US carriers,77.77,99.38,,North America leaders - rank 5

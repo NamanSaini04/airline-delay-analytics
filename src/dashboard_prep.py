@@ -42,8 +42,21 @@ def _with_all(df: pd.DataFrame, by: list[str]) -> pd.DataFrame:
     return pd.concat(both, ignore_index=True)
 
 
+def write_benchmark() -> None:
+    """Copy the external Cirium 2024 benchmark (incl. Emirates) for the app.
+
+    Separate from main() so it can run without the raw BTS data.
+    """
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    bench = pd.read_csv(PROJECT_ROOT / "data" / "external" / "cirium_otp_2024.csv")
+    bench["cancel_rate"] = (100 - bench["completion_factor"]).round(2)
+    bench["total_flights"] = bench["total_flights"].astype("Int64")
+    bench.to_csv(OUT_DIR / "benchmark_cirium_2024.csv", index=False)
+
+
 def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
+    write_benchmark()
     flights = load_processed()
     flights["IS_DELAYED"] = flights["IS_DELAYED"].astype(float)
     cause_cols = list(DELAY_CAUSE_COLS)

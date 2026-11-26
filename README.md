@@ -4,7 +4,7 @@ End-to-end data analytics project analyzing **5.8M+ US domestic flights (2015)**
 the major drivers of flight delays and cancellations, and to recommend operational
 improvements that airlines can act on.
 
-> **Status:** ✅ Complete — 6 notebooks (incl. delay-risk model), Streamlit dashboard, 19 figures.
+> **Status:** ✅ Complete — 7 notebooks (incl. delay-risk model and Emirates benchmark), Streamlit dashboard, 21 figures.
 > 🚀 **[Live dashboard](https://airline-delay-dashboard-2015.streamlit.app/)** · 📊 **[Full analysis report](reports/full_report.md)** ([PDF](reports/full_report.pdf)) · 📝 [Executive summary](reports/executive_summary.md)
 
 ---
@@ -35,6 +35,12 @@ Carrier names for the 14 DOT reporting airlines of 2015 are pinned in `src/confi
 Delay causes follow the official DOT taxonomy: **Carrier, Weather, NAS (air system),
 Security, Late Aircraft**.
 
+**International benchmark (Emirates):** the BTS data covers US airlines only, so Emirates
+is compared using **Cirium's On-Time Performance Review 2024**, which measures Emirates and
+the top-5 US airlines with one method in one year. The figures are transcribed with page
+references in [`data/external/`](data/external/). They are airline-level only and are kept
+separate from the 2015 analysis.
+
 ## 🛠️ Tech Stack
 
 Python · Pandas · NumPy · Matplotlib · Seaborn · Plotly · Jupyter
@@ -44,22 +50,25 @@ Python · Pandas · NumPy · Matplotlib · Seaborn · Plotly · Jupyter
 ```
 airline-delay-analytics/
 ├── data/
-│   ├── raw/            # original Kaggle files (not committed)
-│   └── processed/      # cleaned analysis-ready data
+│   ├── raw/            # BTS monthly zips (not committed; see How to Run)
+│   ├── processed/      # cleaned analysis-ready parquet (not committed)
+│   └── external/       # Cirium 2024 benchmark incl. Emirates (committed, sourced)
 ├── notebooks/
 │   ├── 01_data_cleaning.ipynb
 │   ├── 02_eda_delay_patterns.ipynb
 │   ├── 03_delay_causes_and_airlines.ipynb
 │   ├── 04_airports_and_routes.ipynb
 │   ├── 05_kpis_and_recommendations.ipynb
-│   └── 06_delay_prediction.ipynb
-├── src/                # reusable, tested helper modules
+│   ├── 06_delay_prediction.ipynb
+│   └── 07_international_benchmark_emirates.ipynb
+├── src/                # reusable helper modules
 │   ├── config.py       # paths, constants, plot style
 │   ├── data_prep.py    # loading + cleaning pipeline
-│   └── viz.py          # chart helpers with consistent styling
-├── reports/figures/    # exported charts
+│   ├── dashboard_prep.py  # builds the small aggregates the dashboard reads
+│   └── report_pdf.py   # renders reports/full_report.md to PDF
+├── reports/            # full report (md + PDF), executive summary, figures/
 ├── models/             # trained delay-risk model (joblib)
-├── dashboard/          # (optional) Streamlit app
+├── dashboard/          # Streamlit app (live on Streamlit Community Cloud)
 ├── requirements.txt
 └── README.md
 ```
@@ -78,6 +87,7 @@ airline-delay-analytics/
 - **72% of the 62.7M attributed delay minutes are airline-controllable** (Carrier 32.2% + Late Aircraft 39.8%); pure weather is only 4.9% — yet weather drives **54% of cancellations**
 - **The delay cascade:** delay rates nearly triple from 9% at 6 AM to 26% by evening as lateness compounds through aircraft rotations — the single biggest controllable pattern
 - **June is worst for delays (23.5%), February for cancellations (4.78%)**; the month × hour "fragility map" shows a 4%→37% risk spread between the safest and riskiest cells
+- **Emirates benchmark (Cirium 2024):** Emirates arrived on time **74.4%** of the time, **9.0 pp behind Delta** and 5.4 pp below the top-5 US average. It cancels less than any of them (0.49%). Qatar Airways runs the same hub model and is 8 pp more punctual, while the two least punctual Gulf carriers both fly from Dubai, which points at hub congestion rather than the operating model
 - **Airline delay rates span 11.3% (Hawaiian) to 29.7% (Spirit)**, but decomposing controllable vs. external delay changes the verdicts — Southwest has the lowest weather/ATC exposure in the industry and above-average self-inflicted delay
 - **Geography = exposure:** LGA/ORD/MIA run 22–23% delayed vs. SLC/PDX at ~13%; Atlanta (biggest airport, 15.8%) proves scale is innocent — congestion-to-capacity is the killer
 - Direct operating cost of delay ≈ **$4.6B/year** (at $74/block-minute, a conservative floor); breaking 25% of the late-aircraft cascade alone is worth ≈ **$462M/year** industry-wide

@@ -27,14 +27,16 @@ st.set_page_config(page_title="Airline Delay Analytics — 2015",
 
 
 @st.cache_data
-def load():
+def load(files_signature: tuple):
+    """Load all aggregates. The signature (file names + modification times)
+    is part of the cache key, so editing or adding a data file refreshes it."""
     d = {f.stem: pd.read_csv(f) for f in DATA.glob("*.csv")}
     d["kpis"] = json.loads((DATA / "kpis.json").read_text())
     d["month_hour"] = pd.read_csv(DATA / "month_hour.csv", index_col=0)
     return d
 
 
-data = load()
+data = load(tuple(sorted((f.name, f.stat().st_mtime) for f in DATA.iterdir())))
 kpis = data["kpis"]
 
 # ---------------------------------------------------------------- sidebar --
@@ -90,8 +92,8 @@ c[4].metric("Direct cost of delay",
             help="All airlines: total attributed delay cost. "
                  "Single airline: its controllable (recoverable) cost.")
 
-tab_when, tab_why, tab_who, tab_where = st.tabs(
-    ["📅 When", "🧭 Why", "🏆 Airlines", "🗺️ Where"])
+tab_when, tab_why, tab_who, tab_where, tab_intl = st.tabs(
+    ["📅 When", "🧭 Why", "🏆 Airlines", "🗺️ Where", "🌍 vs Emirates"])
 
 # ------------------------------------------------------------------- WHEN --
 with tab_when:
@@ -224,6 +226,72 @@ with tab_where:
         col.subheader(title)
         col.dataframe(t.rename(columns={"delay_rate": "% delayed"}),
                       hide_index=True, width="stretch")
+
+# ------------------------------------------------------------ BENCHMARK --
+with tab_intl:
+    st.warning(
+        "**Different data from the other tabs.** Emirates is not in the US DOT "
+        "dataset, which covers US airlines on US domestic flights only. This tab uses "
+        "**Cirium's On-Time Performance Review 2024**, which measures Emirates and the "
+        "top-5 US airlines with one method in one year. Compare airlines within this "
+        "tab, not with the 2015 figures elsewhere. The airline filter does not apply here.",
+        icon="⚠️",
+    )
+    bench = data["benchmark_cirium_2024"]
+    ek = bench.set_index("airline").loc["Emirates"]
+    us = bench[bench["peer_group"] == "US carriers"]
+
+    c = st.columns(4)
+    c[0].metric("Emirates on-time arrivals (2024)", f"{ek['otp_arrival']:.1f}%")
+    c[1].metric("Gap to Delta", f"{us['otp_arrival'].max() - ek['otp_arrival']:.1f} pp")
+    c[2].metric("Gap to US top-5 avg", f"{us['otp_arrival'].mean() - ek['otp_arrival']:.1f} pp")
+    c[3].metric("Emirates cancellations", f"{ek['cancel_rate']:.2f}%",
+                f"{ek['cancel_rate'] - us['cancel_rate'].mean():+.2f} pp vs US top-5",
+                delta_color="inverse")
+
+    group_color = {"US carriers": BLUE, "Gulf carriers": "#8C8C8C"}
+    colors = {a: (RED if a == "Emirates" else group_color[g])
+              for a, g in zip(bench["airline"], bench["peer_group"])}
+
+    left, right = st.columns(2)
+    order = bench.sort_values("otp_arrival")
+    fig = go.Figure(go.Bar(
+        y=order["airline"], x=order["otp_arrival"], orientation="h",
+        marker_color=[colors[a] for a in order["airline"]],
+        text=[f"{v:.1f}%" for v in order["otp_arrival"]], textposition="outside"))
+    fig.update_layout(title="On-time arrivals, 2024 (%)",
+                      xaxis_range=[60, 90], height=440)
+    left.plotly_chart(fig, width="stretch")
+
+    fig = go.Figure()
+    for _, r in bench.iterrows():
+        short = (r["airline"].replace(" Air Lines", "").replace(" Airlines", "")
+                 .replace(" Airways", ""))
+        fig.add_scatter(x=[r["cancel_rate"]], y=[r["otp_arrival"]],
+                        mode="markers+text", text=[short],
+                        textposition="top center", showlegend=False,
+                        hovertemplate=f"{r['airline']}<br>on time %{{y:.1f}}%"
+                                      "<br>cancelled %{x:.2f}%<extra></extra>",
+                        marker=dict(size=14, color=colors[r["airline"]]))
+    fig.update_layout(title="Reliability trade-off",
+                      xaxis_title="cancellation rate, % (left = rarely cancels)",
+                      yaxis_title="on-time arrivals, %", height=440,
+                      xaxis_range=[0, bench["cancel_rate"].max() * 1.2],
+                      yaxis_range=[68, 86])
+    right.plotly_chart(fig, width="stretch")
+    st.caption("🔴 Emirates · ⚪ other Gulf carriers · 🔵 top-5 US airlines")
+
+    st.info(
+        "**Reading it:** Emirates rarely cancels but often runs late. Qatar Airways runs "
+        "the same single-hub, long-haul model from Doha and is both punctual and "
+        "reliable, so the hub model alone doesn't explain Emirates. The two least "
+        "punctual Gulf carriers, Emirates and flydubai, both fly from Dubai "
+        "International. That points to Dubai hub congestion, the same pattern seen at "
+        "congested US hubs. It's a hypothesis: this data has no airports or delay causes."
+    )
+    st.caption("Source: Cirium On-Time Performance Review 2024 (full year). On-time = "
+               "arrival within 14:59 of schedule. US carriers shown are Cirium's "
+               "North America top five, not the whole US industry.")
 
 st.caption(
     "Data: US DOT / Bureau of Transportation Statistics, Reporting Carrier "

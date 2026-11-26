@@ -1,5 +1,5 @@
 # ✈️ Airline Delay & Operational Performance Analytics
-### Full Analysis Report — US Domestic Aviation, Calendar Year 2015
+### Full Analysis Report — US Domestic Aviation 2015 · International Benchmark 2024
 
 ---
 
@@ -10,6 +10,8 @@ US domestic aviation ran at **81.4% on-time performance** in 2015 (DOT 15-minute
 The central finding of this analysis: **72% of those delay minutes came from causes within airline control** (own operations + the late-aircraft cascade). Pure weather accounted for under 5% of delay minutes — although weather *did* drive 54% of cancellations. Delay is an operations problem with an operations solution; cancellation is a weather problem needing recovery playbooks. Confusing the two misallocates investment.
 
 The single largest controllable pattern is the **intra-day delay cascade**: delay rates nearly triple from 9% at 6 AM to 26% by evening as lateness compounds through aircraft rotations. Breaking a quarter of that cascade is worth on the order of **$462M per year** industry-wide in direct cost alone.
+
+**International benchmark:** Emirates, which isn't in the US data, arrived on time **74.4%** of the time in 2024 (Cirium). That's **9 points behind Delta** and 5.4 below the average of the top-5 US airlines, measured with one method in one year. It cancels less than any of them (0.49%). The two least punctual Gulf carriers both fly from Dubai, which points at hub congestion, the same pattern this report finds at LaGuardia and O'Hare.
 
 ---
 
@@ -23,6 +25,7 @@ The single largest controllable pattern is the **intra-day delay cascade**: dela
 | Missing values | **Structural only, never imputed**: cancelled/diverted flights have no arrival by definition and are analyzed as their own outcome; delay causes are only attributed for 15+ min delays (DOT rule). Zero unexplained missing values; zero duplicates |
 | Controllable delay | Carrier + Late Aircraft causes (the airline's own operation and its compounding); NAS/Weather/Security treated as external |
 | Cost basis | $74 per delay minute (A4A/FAA direct aircraft operating cost) — a deliberate **floor** excluding passenger time, misconnections, and loyalty damage |
+| International benchmark | Emirates is not in BTS data (US airlines only). §8 uses **Cirium's On-Time Performance Review 2024**, which measures Emirates and the top-5 US airlines with one method in one year. Airline-level only; kept separate from the 2015 analysis |
 
 Data-quality validation (notebook 01) reproduced DOT's published industry figures (≈80% OTP, ≈1.5% cancellations), establishing pipeline trust before any analysis.
 
@@ -142,7 +145,23 @@ The measured ceiling **quantifies the business case for adding weather-forecast 
 
 ---
 
-## 8. Recommendations
+## 8. International Benchmark — Emirates
+
+Emirates is absent from the BTS data, which covers US airlines on US domestic flights only, and no public flight-level Emirates dataset exists. This section therefore uses **Cirium's On-Time Performance Review 2024**: full-year 2024, network-wide, with on-time defined as arrival within 14:59 of schedule (equivalent to the DOT rule). Because Cirium measures Emirates and the US airlines **with the same method in the same year**, comparisons *within* this section are like-for-like. They must not be read against the 2015 figures elsewhere in this report.
+
+- **Emirates: 74.42% on-time arrivals** in 2024, ranked 9th of 10 in Cirium's Middle East & Africa table (172,171 flights)
+- **9.0 points behind Delta** (83.46%) and **5.4 points below the average of the top-5 US airlines** (79.84%). Note that this compares with Cirium's North American top five, not the whole US industry
+- **8.4 points behind its closest hub rival, Qatar Airways** (82.83%). Only flydubai, which shares Emirates' Dubai hub, did worse in the Gulf (70.44%)
+
+![Emirates benchmark](figures/07_emirates_benchmark.png)
+
+**The reliability trade-off.** Emirates cancels only **0.49%** of flights, less than every top-5 US airline (average 1.22%). It completes its schedule but runs late. A hub-and-spoke explanation (hold late long-haul flights for connecting passengers rather than cancel) is tempting, but **Qatar Airways rules it out as the whole story**: it runs the same single-hub long-haul model from Doha, cancels even less (0.28%), and is 8 points more punctual. The sharper signal is the airport. The two least punctual Gulf carriers, Emirates and flydubai, both fly from **Dubai International**. That mirrors §5, where congested hubs (LaGuardia, O'Hare) made their airlines late. With airline-level data this remains a hypothesis that flight-level Emirates data would be needed to test.
+
+![OTP vs cancellations](figures/07_otp_vs_cancellations.png)
+
+---
+
+## 9. Recommendations
 
 | # | Action | Evidence | Order-of-magnitude value |
 |---|---|---|---|
@@ -156,13 +175,14 @@ The measured ceiling **quantifies the business case for adding weather-forecast 
 
 ---
 
-## 9. Future Work
+## 10. Future Work
 
 - NOAA / forecast weather join (quantified next AUC source — §7)
+- Flight-level Emirates data (commercial API, e.g. FlightAware or Cirium) to test the Dubai-hub congestion hypothesis from §8
 - Multi-year analysis (2015–2019) to separate seasonal vs. structural trends
 - Regression on delay *minutes* for compensation-cost use cases
 - Live deployment of the [Streamlit dashboard](../dashboard/app.py)
 
 ## Appendix — Reproducibility
 
-Every number in this report traces to an executed notebook (`notebooks/01`–`06`), every notebook to the raw government files. Full pipeline: download 12 BTS zips (README) → `python -m src.data_prep` → run notebooks in order → `python -m src.dashboard_prep` for the dashboard. Definitions and constants are centralized in `src/config.py`.
+Every number in this report traces to an executed notebook (`notebooks/01`–`07`), every notebook to its source: the raw government files for 01–06, and the transcribed Cirium 2024 tables in `data/external/` (with page references) for 07. Full pipeline: download 12 BTS zips (README) → `python -m src.data_prep` → run notebooks in order → `python -m src.dashboard_prep` for the dashboard. Definitions and constants are centralized in `src/config.py`.
